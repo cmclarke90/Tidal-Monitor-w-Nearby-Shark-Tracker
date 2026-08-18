@@ -4,7 +4,9 @@ A live dashboard running entirely on an [Adafruit PyPortal](https://www.adafruit
 
 Built as a gift for my uncle, who lives on the coast and is, in no particular order, obsessed with tides and sharks.
 
-<!-- SCREENSHOTS: photos of the physical device go here -->
+| Tide card | Shark card |
+| --- | --- |
+| ![Tide card showing Myrtle Beach, SC low tide at 6:44pm and high tide Wednesday at 12:51am](images/tide-card.jpg) | ![Shark card showing nearest shark Jason, a white shark, 96 miles away, last ping 105 days ago](images/shark-card.jpg) |
 
 ## Features
 
