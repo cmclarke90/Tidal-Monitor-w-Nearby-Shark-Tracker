@@ -1,0 +1,14 @@
+# Real secrets - never commit. Copy settings.toml.example instead.
+settings.toml
+
+# CircuitPython / board artifacts
+__pycache__/
+*.pyc
+boot_out.txt
+
+# macOS
+.DS_Store
+._*
+.Trashes
+.fseventsd
+.metadata_never_index

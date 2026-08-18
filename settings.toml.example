@@ -1,0 +1,19 @@
+# Copy this file to settings.toml and fill in real values.
+# settings.toml is gitignored - never commit real wifi credentials.
+
+CIRCUITPY_WIFI_SSID = "your-wifi-name"
+CIRCUITPY_WIFI_PASSWORD = "your-wifi-password"
+
+# NOAA CO-OPS station ID. Default is Springmaid Pier, Myrtle Beach, SC.
+# Find other stations at https://tidesandcurrents.noaa.gov/map/
+TIDE_STATION_ID = "8661070"
+
+# Label shown on screen above the tide times.
+STATION_LABEL = "Myrtle Beach, SC"
+
+# raw.githubusercontent.com URL to the small nearest-sharks JSON file,
+# produced by a scheduled GitHub Action relay (see the companion
+# Shark_tracker repo: https://github.com/cmclarke90/Shark_tracker).
+# Leave blank to run tide-only - the shark card will just show
+# "not configured" instead of trying to fetch from nothing.
+SHARKS_URL = ""
