@@ -15,7 +15,6 @@
 # SHARKS_URL below - it needs to point at your own repo's raw file URL.
 
 import gc
-import json
 import os
 import time
 
@@ -26,8 +25,7 @@ import adafruit_touchscreen
 import board
 import busio
 import displayio
-import sdcardio
-import storage
+import rtc
 import supervisor
 import terminalio
 
@@ -57,7 +55,6 @@ NOAA_RANGE_DAYS = 4
 # waits before trying again.
 SHARK_FETCH_REFRESH_SECONDS = 24 * 60 * 60
 SHARK_RETRY_SECONDS = 30 * 60
-SD_CACHE_PATH = "/sd/sharks_nearest.json"
 
 # Both the tide and shark fetches are due at the same instant on every
 # single boot (nothing has happened yet), which meant two HTTPS
@@ -181,13 +178,29 @@ def is_eastern_dst(utc):
     return utc.tm_hour < 6
 
 
+clock_synced = False
+
+
 def local_now():
-    # NTP is kept at tz_offset=0 (see below) so ntp.datetime is UTC.
+    global clock_synced
+    # The board's own clock (RTC) holds UTC. ntp.datetime only hits the
+    # network once its hourly cache expires, and a failed re-sync raises
+    # on every call until one succeeds - so after the first good sync,
+    # keep the board clock running instead of showing "error".
+    try:
+        rtc.RTC().datetime = ntp.datetime
+        clock_synced = True
+    except Exception as error:
+        if not clock_synced:
+            raise
+        print("NTP re-sync failed, using board clock:", error)
+
+    # NTP is kept at tz_offset=0 (see below) so the clock is UTC.
     # time.mktime/time.localtime treat struct_time fields as naive
     # calendar values with no implicit timezone (the same trick
     # adafruit_ntp itself uses internally for tz_offset), so this is a
     # safe way to shift UTC to Eastern local time.
-    utc = ntp.datetime
+    utc = time.localtime()
     offset_hours = -4 if is_eastern_dst(utc) else -5
     local_epoch = time.mktime(utc) + offset_hours * 3600
     return time.localtime(local_epoch)
@@ -551,17 +564,6 @@ spi = busio.SPI(
     board.MISO,
 )
 
-sd_ready = False
-
-try:
-    sd_card = sdcardio.SDCard(spi, board.SD_CS)
-    storage.mount(storage.VfsFat(sd_card), "/sd")
-    sd_ready = True
-    print("SD card mounted at /sd")
-except Exception as error:
-    print("SD card mount failed:", error)
-    print("Shark card cache will be unavailable this boot.")
-
 radio = adafruit_esp32spi.ESP_SPIcontrol(
     spi,
     esp32_cs,
@@ -677,14 +679,6 @@ ts = adafruit_touchscreen.Touchscreen(
 )
 
 nearest_sharks = []
-
-if sd_ready:
-    try:
-        with open(SD_CACHE_PATH, "r") as cache_file:
-            nearest_sharks = json.load(cache_file)
-        print("Loaded cached shark data:", len(nearest_sharks), "entries")
-    except (OSError, ValueError):
-        print("No cached shark data yet")
 
 show_status("ready")
 
@@ -858,13 +852,6 @@ def fetch_sharks():
             " -", entry["name"], entry["species"],
             f"{entry['distance']:.1f} mi",
         )
-
-    if sd_ready:
-        try:
-            with open(SD_CACHE_PATH, "w") as f:
-                json.dump(data, f)
-        except OSError as error:
-            print("Could not write shark cache to SD:", error)
 
     return data
 
