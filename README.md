@@ -49,7 +49,7 @@ Early on, the shark feed was fetched directly on-device. The raw JSON is ~439KB;
 
 ### A shared SPI bus bug between the SD card and the wifi co-processor
 
-The SD card and the ESP32 co-processor share one physical SPI bus. Interleaving SD writes with ESP32 network reads — which the streaming approach above was doing, a chunk at a time — turned out to be a documented bad combination: the SD driver doesn't cleanly release the bus afterward, which can leave the co-processor unresponsive. Fixed by restructuring the fetch so the SD card is only ever touched after the network connection is fully closed, never while it's live.
+The SD card and the ESP32 co-processor share one physical SPI bus. Interleaving SD writes with ESP32 network reads — which the streaming approach above was doing, a chunk at a time — turned out to be a documented bad combination: the SD driver doesn't cleanly release the bus afterward, which can leave the co-processor unresponsive. Fixed by restructuring the fetch so the SD card is only ever touched after the network connection is fully closed, never while it's live. (The SD cache was later removed entirely — the display now needs no SD card.)
 
 ### Self-sizing layout
 
@@ -59,7 +59,6 @@ The display layout computes font scale from the actual screen dimensions and fon
 
 - [Adafruit PyPortal](https://www.adafruit.com/product/4116) — SAMD51 microcontroller + ESP32 wifi co-processor, 320x240 resistive touchscreen
 - [Adafruit PyPortal Desktop Stand Enclosure Kit](https://www.adafruit.com/product/4146) — laser-cut acrylic case and stand
-- microSD card (used to cache the nearest-sharks result across reboots)
 
 ## Getting started
 
